@@ -34,8 +34,12 @@
                             </span>
                         </td>
                         <td class="px-8 py-6 text-right">
-                            <button class="text-zinc-500 hover:text-white font-bold text-xs uppercase mr-4">Edit</button>
-                            <button class="text-red-500/50 hover:text-red-500 font-bold text-xs uppercase">Hapus</button>
+                            <a href="{{ route('admin.jurusan.edit', $j->id) }}" class="text-zinc-500 hover:text-white font-bold text-xs uppercase mr-4">Edit</a>
+                            <form action="#" method="POST" class="inline-block">
+                                @csrf
+                                @method('DELETE')
+                                <button class="text-red-500/50 hover:text-red-500 font-bold text-xs uppercase">Hapus</button>
+                            </form>
                         </td>
                     </tr>
                     @endforeach

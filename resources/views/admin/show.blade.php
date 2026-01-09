@@ -50,6 +50,14 @@
                                 <p class="text-[10px] font-black text-zinc-500 uppercase tracking-widest">Alamat Lengkap</p>
                                 <p class="text-white font-medium text-sm leading-relaxed">{{ $pendaftaran->alamat }}</p>
                             </div>
+                            <div>
+                                <p class="text-[10px] font-black text-zinc-500 uppercase tracking-widest">Final Biaya</p>
+                                <p class="text-white font-bold">Rp {{ number_format($pendaftaran->final_biaya ?? 0,0,',','.') }}</p>
+                            </div>
+                            <div>
+                                <p class="text-[10px] font-black text-zinc-500 uppercase tracking-widest">Nominal Dibayar</p>
+                                <p class="text-white font-bold">Rp {{ number_format($pendaftaran->nominal_bayar ?? 0,0,',','.') }}</p>
+                            </div>
                         </div>
 
                         <div class="mt-12 flex gap-3 pt-8 border-t border-white/5">
@@ -64,6 +72,15 @@
                                 <button class="w-full py-4 bg-zinc-800 text-white font-black uppercase text-[10px] tracking-widest rounded-2xl hover:bg-red-500 transition-all">
                                     Tolak / Reset
                                 </button>
+                            </form>
+                        </div>
+
+                        <div class="mt-6 pt-6 border-t border-white/5">
+                            <form action="{{ route('admin.pembayaran.set', $pendaftaran->id) }}" method="POST" class="flex items-center gap-3">
+                                @csrf
+                                <label class="text-xs text-zinc-400 font-black">Atur Target Pembayaran (Rp)</label>
+                                <input type="number" name="final_biaya" value="{{ old('final_biaya', $pendaftaran->final_biaya ?? 0) }}" class="bg-black text-white py-2 px-3 rounded-lg border border-zinc-800">
+                                <button class="py-2 px-4 bg-yellow-400 font-black rounded-lg">Simpan</button>
                             </form>
                         </div>
                     </div>

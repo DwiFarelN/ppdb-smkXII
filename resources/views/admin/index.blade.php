@@ -23,7 +23,7 @@
             </div>
 
             {{-- Filter & Search Bar --}}
-            <div class="mb-8 flex flex-col md:flex-row gap-4 justify-between items-center">
+                <div class="mb-8 flex flex-col md:flex-row gap-4 justify-between items-center">
                 {{-- Filter Status --}}
                 <div class="flex bg-zinc-900/50 p-1.5 rounded-2xl border border-white/5 overflow-x-auto w-full md:w-auto">
                     <a href="{{ route('admin.index') }}" 
@@ -41,7 +41,9 @@
                 </div>
 
                 {{-- Search Form --}}
-                <form action="{{ route('admin.index') }}" method="GET" class="relative w-full md:w-80">
+                <div class="flex items-center gap-3 w-full md:w-auto">
+                    <a href="{{ route('admin.export', request()->only(['status','search'])) }}" class="text-[10px] font-black uppercase px-4 py-2 bg-zinc-800 hover:bg-zinc-700 rounded-2xl tracking-widest">Export CSV</a>
+                    <form action="{{ route('admin.index') }}" method="GET" class="relative w-full md:w-80">
                     <input type="hidden" name="status" value="{{ request('status') }}">
                     <input type="text" name="search" value="{{ request('search') }}" 
                            placeholder="Cari Nama atau NISN..." 
@@ -49,7 +51,8 @@
                     <button type="submit" class="absolute right-4 top-3.5 text-zinc-500 hover:text-yellow-400">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
                     </button>
-                </form>
+                    </form>
+                </div>
             </div>
 
             {{-- Table Section --}}
@@ -120,6 +123,9 @@
                         @endforelse
                     </tbody>
                 </table>
+                <div class="p-6 bg-zinc-900/40 border-t border-white/5">
+                    {{ $pendaftarans->links() }}
+                </div>
             </div>
         </div>
     </div>

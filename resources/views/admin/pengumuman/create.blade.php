@@ -1,0 +1,29 @@
+<x-app-layout>
+    <h1 class="text-2xl font-bold text-white mb-4">Buat Pengumuman</h1>
+
+    <form action="{{ route('admin.pengumuman.store') }}" method="POST">
+        @csrf
+        <div class="space-y-4">
+            <div>
+                <label class="text-sm text-zinc-400">Judul</label>
+                <input name="title" value="{{ old('title') }}" class="w-full mt-1 p-3 bg-zinc-900 rounded" required>
+            </div>
+            <div>
+                <label class="text-sm text-zinc-400">Tanggal</label>
+                <input type="date" name="date" value="{{ old('date') }}" class="w-full mt-1 p-3 bg-zinc-900 rounded">
+            </div>
+            <div>
+                <label class="text-sm text-zinc-400">Isi</label>
+                <textarea name="body" rows="6" class="w-full mt-1 p-3 bg-zinc-900 rounded" required>{{ old('body') }}</textarea>
+            </div>
+            <div class="flex items-center gap-3">
+                <label class="text-sm text-zinc-400">Terbitkan sekarang?</label>
+                <input type="checkbox" name="published" value="1" {{ old('published', true) ? 'checked' : '' }}>
+            </div>
+
+            <div>
+                <button class="bg-yellow-400 text-black px-4 py-2 rounded font-bold">Simpan</button>
+            </div>
+        </div>
+    </form>
+</x-app-layout>

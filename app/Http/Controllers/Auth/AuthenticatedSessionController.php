@@ -28,7 +28,14 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerate();
 
-        return redirect()->intended(route('dashboard', absolute: false));
+        $user = Auth::user();
+        $role = strtolower((string) ($user->usertype ?? ''));
+
+        if ($role === 'admin') {
+            return redirect()->route('admin.statistik');
+        }
+
+        return redirect()->route('siswa.dashboard');
     }
 
     /**

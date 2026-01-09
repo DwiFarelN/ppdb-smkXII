@@ -10,6 +10,13 @@
             </div>
 
             <div class="bg-zinc-900/80 p-8 rounded-[2rem] border border-white/5 backdrop-blur-2xl">
+                
+                @if (session('status'))
+                    <div class="mb-4 bg-yellow-400/10 border border-yellow-400/20 text-yellow-400 text-[10px] uppercase tracking-widest font-bold p-3 rounded-xl text-center">
+                        {{ session('status') }}
+                    </div>
+                @endif
+
                 <form method="POST" action="{{ route('login') }}" class="space-y-5">
                     @csrf
                     <div>

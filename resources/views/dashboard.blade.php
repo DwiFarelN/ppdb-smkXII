@@ -27,15 +27,48 @@
                         </svg>
                         Cetak Kartu Pendaftaran
                     </a>
+                    <a href="{{ route('pendaftaran.edit') }}" class="inline-flex items-center gap-3 px-6 py-4 bg-zinc-800 hover:bg-zinc-700 text-white rounded-2xl font-black uppercase text-xs tracking-widest transition-all">
+                        Edit Pendaftaran
+                    </a>
+                    <button id="cek_progres" class="inline-flex items-center gap-3 px-6 py-4 bg-zinc-800 hover:bg-zinc-700 text-white rounded-2xl font-black uppercase text-xs tracking-widest transition-all">
+                        Cek Progres
+                    </button>
                 </div>
             </div>
 
             <div class="bg-black/40 p-6 rounded-[2rem] border border-zinc-800 min-w-[200px] text-center">
                 <p class="text-[10px] text-zinc-600 font-black uppercase tracking-[0.3em] mb-2">Status Seleksi</p>
                 <p class="text-3xl font-black text-yellow-400 italic uppercase">{{ strtoupper($pendaftaran->status_ppdb) }}</p>
-                <div class="mt-4 h-1 w-full bg-zinc-800 rounded-full overflow-hidden">
-                    <div class="h-full bg-yellow-400 w-1/3 shadow-[0_0_10px_#facc15]"></div>
-                </div>
+                        <div class="mt-4 text-left">
+                            <p class="text-[10px] text-zinc-500 uppercase font-bold mb-2">Progres Pendaftaran</p>
+                            <div class="h-3 w-full bg-zinc-800 rounded-full overflow-hidden">
+                                <div id="progress-bar-inner" class="h-full bg-yellow-400 shadow-[0_0_10px_#facc15]" style="width: {{ intval($pendaftaran->progress ?? 0) }}%;"></div>
+                            </div>
+                            <p id="progress-percent" class="text-xs text-zinc-400 mt-2 font-bold">{{ intval($pendaftaran->progress ?? 0) }}% lengkap</p>
+                        </div>
+
+                        {{-- Stepper --}}
+                        <div class="mt-4 text-left">
+                            @php
+                                $steps = [
+                                    ['key'=>'akademik','label'=>'Data Akademik','check'=>!empty($pendaftaran->nisn) && !empty($pendaftaran->nilai_rata_rata)],
+                                    ['key'=>'pribadi','label'=>'Data Pribadi','check'=>!empty($pendaftaran->tempat_lahir) && !empty($pendaftaran->tanggal_lahir)],
+                                    ['key'=>'ortu','label'=>'Kontak Keluarga','check'=>!empty($pendaftaran->nama_ayah) || !empty($pendaftaran->nama_wali)],
+                                    ['key'=>'jurusan','label'=>'Pilihan Jurusan','check'=>!empty($pendaftaran->jurusan_id)],
+                                    ['key'=>'pembayaran','label'=>'Pembayaran','check'=> $pendaftaran->status_pembayaran !== 'belum_bayar']
+                                ];
+                            @endphp
+                            <ul class="space-y-3 mt-3">
+                                @foreach($steps as $i => $s)
+                                    <li class="flex items-center gap-3">
+                                        <div class="w-8 h-8 rounded-full flex items-center justify-center {{ $s['check'] ? 'bg-yellow-400 text-black' : 'bg-zinc-800 text-zinc-400' }} font-black">{{ $s['check'] ? '✓' : $loop->index + 1 }}</div>
+                                        <div>
+                                            <div class="text-sm font-black {{ $s['check'] ? 'text-white' : 'text-zinc-400' }}">{{ $s['label'] }}</div>
+                                        </div>
+                                    </li>
+                                @endforeach
+                            </ul>
+                        </div>
             </div>
         </div>
     </div>
@@ -44,41 +77,19 @@
     <div class="mt-8 grid grid-cols-1 md:grid-cols-2 gap-6">
         <div class="bg-zinc-900/50 p-8 rounded-[2.5rem] border border-zinc-800">
             <h3 class="text-white font-bold mb-4 uppercase text-xs tracking-widest text-yellow-400">Informasi Pembayaran</h3>
-            <p class="text-zinc-400 text-xs leading-relaxed">Silahkan melunasi biaya pendaftaran sebesar <b>Rp 150.000</b> melalui rekening resmi sekolah:</p>
+            <p class="text-zinc-400 text-xs leading-relaxed">Silahkan melunasi biaya pendaftaran melalui halaman pembayaran.</p>
             <div class="mt-4 p-4 bg-black rounded-2xl border border-zinc-800">
                 <p class="text-zinc-500 text-[10px] uppercase font-bold">Bank Jatim</p>
                 <p class="text-white font-black text-xl tracking-widest">0123-456-789</p>
                 <p class="text-zinc-400 text-[10px] uppercase">A/N SMKS ANTARTIKA 1 SIDOARJO</p>
             </div>
+            <a href="{{ route('pembayaran') }}" class="inline-block mt-4 px-6 py-3 bg-yellow-400 text-black font-black rounded-xl">Buka Pembayaran</a>
         </div>
 
-        <div class="bg-zinc-900/50 p-8 rounded-[2.5rem] border border-zinc-800">
-            @if($pendaftaran->status_pembayaran == 'belum_bayar')
-                <form action="{{ route('pendaftaran.bayar') }}" method="POST" enctype="multipart/form-data">
-                    @csrf
-                    <label class="text-[10px] font-black text-zinc-500 uppercase tracking-widest mb-4 block">Upload Bukti Transfer</label>
-                    <input type="file" name="bukti_pembayaran" required class="w-full text-xs text-zinc-400 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-yellow-400 file:text-black cursor-pointer">
-                    <button type="submit" class="w-full mt-4 py-3 bg-zinc-800 text-white text-[10px] font-bold uppercase rounded-xl hover:bg-zinc-700 transition-all">
-                        Kirim Bukti Pembayaran
-                    </button>
-                </form>
-            @elseif($pendaftaran->status_pembayaran == 'menunggu_konfirmasi')
-                <div class="text-center py-6">
-                    <div class="w-12 h-12 bg-blue-500/20 text-blue-500 rounded-full flex items-center justify-center mx-auto mb-4">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                    </div>
-                    <div class="text-blue-500 font-black text-xs uppercase tracking-widest">Menunggu Konfirmasi</div>
-                    <p class="text-zinc-500 text-[10px] mt-2 italic">Bukti pembayaran Anda sedang dicek oleh Panitia PPDB SMKS Antartika 1.</p>
-                </div>
-            @else
-                <div class="text-center py-6">
-                    <div class="w-12 h-12 bg-green-500/20 text-green-500 rounded-full flex items-center justify-center mx-auto mb-4">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
-                    </div>
-                    <div class="text-green-500 font-black text-xs uppercase tracking-widest">Pembayaran Valid</div>
-                    <p class="text-zinc-500 text-[10px] mt-2">Pendaftaran Anda telah selesai dan terverifikasi.</p>
-                </div>
-            @endif
+        <div class="bg-zinc-900/50 p-8 rounded-[2.5rem] border border-zinc-800 text-center">
+            <h3 class="text-white font-bold mb-4 uppercase text-xs tracking-widest">Status Pembayaran</h3>
+            <p class="text-zinc-400 mb-4">Status saat ini: <span class="text-white font-black">{{ $pendaftaran->status_pembayaran }}</span></p>
+            <a href="{{ route('pembayaran') }}" class="inline-block px-6 py-3 bg-zinc-800 text-white font-black rounded-xl">Kelola Pembayaran</a>
         </div>
     </div>
 
@@ -106,7 +117,9 @@
                             <label class="text-[10px] font-black text-zinc-500 uppercase tracking-widest mb-2 block">Pilihan Jurusan</label>
                             <select name="jurusan_id" required class="w-full bg-black border-zinc-800 rounded-2xl py-3 px-5 text-white focus:border-yellow-400 border outline-none">
                                 @foreach($jurusans as $j)
-                                    <option value="{{ $j->id }}">{{ $j->nama_jurusan }}</option>
+                                    <option value="{{ $j->id }}" {{ $j->remaining_slots == 0 ? 'disabled' : '' }}>
+                                        {{ $j->nama_jurusan }} @if($j->remaining_slots == 0) (Penuh) @else (Sisa: {{ $j->remaining_slots }}) @endif
+                                    </option>
                                 @endforeach
                             </select>
                         </div>
@@ -138,6 +151,82 @@
                     </div>
                 </div>
 
+                <div class="mt-6 bg-zinc-900/50 p-8 rounded-[2.5rem] border border-zinc-800 space-y-6">
+                    <h3 class="text-sm font-black text-white uppercase tracking-widest border-b border-zinc-800 pb-4 italic">Data Pribadi & Alamat</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="text-[10px] font-black text-zinc-500 uppercase mb-2 block">Tempat Lahir</label>
+                            <input type="text" name="tempat_lahir" class="w-full bg-black border-zinc-800 rounded-2xl py-3 px-5 text-white">
+                        </div>
+                        <div>
+                            <label class="text-[10px] font-black text-zinc-500 uppercase mb-2 block">Tanggal Lahir</label>
+                            <input type="date" name="tanggal_lahir" class="w-full bg-black border-zinc-800 rounded-2xl py-3 px-5 text-white">
+                        </div>
+                        <div>
+                            <label class="text-[10px] font-black text-zinc-500 uppercase mb-2 block">Jenis Kelamin</label>
+                            <select name="jenis_kelamin" class="w-full bg-black border-zinc-800 rounded-2xl py-3 px-5 text-white">
+                                <option value="">Pilih</option>
+                                <option value="L">Laki-laki</option>
+                                <option value="P">Perempuan</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="text-[10px] font-black text-zinc-500 uppercase mb-2 block">Agama</label>
+                            <input type="text" name="agama" class="w-full bg-black border-zinc-800 rounded-2xl py-3 px-5 text-white">
+                        </div>
+                        <div>
+                            <label class="text-[10px] font-black text-zinc-500 uppercase mb-2 block">Tinggi Badan (cm)</label>
+                            <input type="number" name="tinggi_badan" class="w-full bg-black border-zinc-800 rounded-2xl py-3 px-5 text-white">
+                        </div>
+                        <div>
+                            <label class="text-[10px] font-black text-zinc-500 uppercase mb-2 block">Berat Badan (kg)</label>
+                            <input type="number" name="berat_badan" class="w-full bg-black border-zinc-800 rounded-2xl py-3 px-5 text-white">
+                        </div>
+                        <div>
+                            <label class="text-[10px] font-black text-zinc-500 uppercase mb-2 block">NIK</label>
+                            <input type="text" name="nik" class="w-full bg-black border-zinc-800 rounded-2xl py-3 px-5 text-white">
+                        </div>
+                        <div>
+                            <label class="text-[10px] font-black text-zinc-500 uppercase mb-2 block">Anak Ke-</label>
+                            <input type="number" name="anak_ke" min="1" class="w-full bg-black border-zinc-800 rounded-2xl py-3 px-5 text-white">
+                        </div>
+
+                        <div class="md:col-span-2">
+                            <label class="text-[10px] font-black text-zinc-500 uppercase mb-2 block">Alamat Lengkap</label>
+                            <textarea name="alamat" class="w-full bg-black border-zinc-800 rounded-2xl py-3 px-5 text-white" rows="3"></textarea>
+                        </div>
+
+                        <div>
+                            <label class="text-[10px] font-black text-zinc-500 uppercase mb-2 block">Desa</label>
+                            <input type="text" name="desa" class="w-full bg-black border-zinc-800 rounded-2xl py-3 px-5 text-white">
+                        </div>
+                        <div>
+                            <label class="text-[10px] font-black text-zinc-500 uppercase mb-2 block">RT / RW</label>
+                            <input type="text" name="rt_rw" class="w-full bg-black border-zinc-800 rounded-2xl py-3 px-5 text-white">
+                        </div>
+                        <div>
+                            <label class="text-[10px] font-black text-zinc-500 uppercase mb-2 block">Kelurahan</label>
+                            <input type="text" name="kelurahan" class="w-full bg-black border-zinc-800 rounded-2xl py-3 px-5 text-white">
+                        </div>
+                        <div>
+                            <label class="text-[10px] font-black text-zinc-500 uppercase mb-2 block">Kecamatan</label>
+                            <input type="text" name="kecamatan" class="w-full bg-black border-zinc-800 rounded-2xl py-3 px-5 text-white">
+                        </div>
+                        <div>
+                            <label class="text-[10px] font-black text-zinc-500 uppercase mb-2 block">Kode Pos</label>
+                            <input type="text" name="kode_pos" class="w-full bg-black border-zinc-800 rounded-2xl py-3 px-5 text-white">
+                        </div>
+                        <div>
+                            <label class="text-[10px] font-black text-zinc-500 uppercase mb-2 block">Kota</label>
+                            <input type="text" name="kota" class="w-full bg-black border-zinc-800 rounded-2xl py-3 px-5 text-white">
+                        </div>
+                        <div>
+                            <label class="text-[10px] font-black text-zinc-500 uppercase mb-2 block">No. HP</label>
+                            <input type="text" name="no_hp" class="w-full bg-black border-zinc-800 rounded-2xl py-3 px-5 text-white">
+                        </div>
+                    </div>
+                </div>
+
                 <button type="submit" class="w-full py-5 bg-yellow-400 text-black font-black uppercase tracking-[0.3em] rounded-[2rem] hover:shadow-[0_0_30px_rgba(250,204,21,0.4)] transition-all">
                     Kirim Data Pendaftaran
                 </button>
@@ -158,6 +247,30 @@
                 } else {
                     formOrtu.classList.add('hidden');
                     formWali.classList.remove('hidden');
+                }
+            });
+        }
+    </script>
+    <script>
+        const cekBtn = document.getElementById('cek_progres');
+        const progressBarInner = document.getElementById('progress-bar-inner');
+        const progressPercent = document.getElementById('progress-percent');
+
+        if (cekBtn) {
+            cekBtn.addEventListener('click', async function() {
+                try {
+                    const res = await fetch("{{ route('pendaftaran.progress') }}", { headers: { 'Accept': 'application/json' } });
+                    if (! res.ok) {
+                        const err = await res.json().catch(()=>({ error: 'Gagal mengambil data' }));
+                        return alert(err.error || 'Gagal mengambil progres');
+                    }
+                    const data = await res.json();
+                    const p = parseInt(data.progress || 0);
+                    if (progressBarInner) progressBarInner.style.width = p + '%';
+                    if (progressPercent) progressPercent.textContent = p + '% lengkap';
+                    alert('Progres: ' + p + '%, Status: ' + (data.status || '-'));
+                } catch (e) {
+                    alert('Terjadi kesalahan saat mengambil progres.');
                 }
             });
         }

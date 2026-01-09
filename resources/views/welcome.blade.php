@@ -24,8 +24,7 @@
     <nav class="fixed w-full z-50 bg-black/50 backdrop-blur-lg border-b border-white/5">
         <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
             <div class="flex items-center gap-3">
-                <div class="w-10 h-10 bg-yellow-400 rounded-lg flex items-center justify-center font-black text-black">A1</div>
-                <span class="font-black tracking-tighter text-xl uppercase italic">Antartika <span class="text-yellow-400">One</span></span>
+                <span class="font-black tracking-tighter text-xl uppercase italic">SMKS ANTARTIKA<span class="text-yellow-400">1 SIDOARJO</span></span>
             </div>
             <div class="flex gap-4">
                 @auth
@@ -54,6 +53,94 @@
             <div class="mt-12 flex flex-col md:flex-row gap-4 justify-center">
                 <a href="{{ route('register') }}" class="px-10 py-5 bg-yellow-400 text-black font-black uppercase text-xs tracking-widest rounded-2xl shadow-[0_20px_40px_rgba(250,204,21,0.2)] hover:shadow-yellow-400/40 transition-all">Mulai Pendaftaran</a>
                 <a href="#jurusan" class="px-10 py-5 bg-zinc-900 text-white font-black uppercase text-xs tracking-widest rounded-2xl border border-white/5 hover:bg-zinc-800 transition-all">Lihat Jurusan</a>
+                <a href="{{ route('pengumuman') }}" class="px-10 py-5 bg-zinc-800 text-yellow-400 font-black uppercase text-xs tracking-widest rounded-2xl border border-yellow-400/30 hover:bg-yellow-400 hover:text-black transition-all">Lihat Pengumuman</a>
+            </div>
+
+            @if(!empty($gelombangAktif) || !empty($promoAktif))
+                <div class="mt-8 flex flex-col md:flex-row gap-6 justify-center items-start">
+                    @if(!empty($gelombangAktif))
+                        <div class="px-6 py-4 bg-zinc-900/70 rounded-2xl border border-white/5 text-left max-w-md">
+                            <div class="text-xs text-zinc-400 uppercase font-black tracking-widest">Gelombang Aktif</div>
+                            <div class="text-lg font-black text-white">{{ $gelombangAktif->nama_gelombang }}</div>
+                            <div class="text-sm text-zinc-400">{{ $gelombangAktif->tanggal_mulai }} &ndash; {{ $gelombangAktif->tanggal_selesai }}</div>
+                            <div class="text-sm text-yellow-400 font-black mt-2">Biaya: Rp {{ number_format($gelombangAktif->biaya,0,',','.') }}</div>
+                        </div>
+                    @endif
+
+                    @if(!empty($promoAktif))
+                        <div class="px-6 py-4 bg-green-900/70 rounded-2xl border border-green-700/30 text-left max-w-md">
+                            <div class="text-xs text-green-200 uppercase font-black tracking-widest">Promo Aktif</div>
+                            <div class="text-lg font-black text-white">{{ $promoAktif->nama_promo }}</div>
+                            @if($promoAktif->deskripsi)
+                                <div class="text-sm text-green-200">{{ $promoAktif->deskripsi }}</div>
+                            @endif
+                            <div class="text-sm text-yellow-400 font-black mt-2">
+                                @if($promoAktif->tipe == 'percent')
+                                    {{ $promoAktif->nilai }}% off
+                                @else
+                                    Potongan Rp {{ number_format($promoAktif->nilai,0,',','.') }}
+                                @endif
+                            </div>
+                        </div>
+                    @endif
+                </div>
+            @endif
+        </div>
+    </section>
+
+    {{-- Quick stats and announcements preview --}}
+    <section class="py-16 bg-[#040404]">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
+                <div class="bg-zinc-900 p-6 rounded-2xl border border-white/5 text-center">
+                    <div class="text-zinc-400 text-xs uppercase font-black tracking-widest">Total Pendaftar</div>
+                    <div class="text-3xl font-black text-white mt-2">{{ number_format($totalPendaftar ?? 0) }}</div>
+                </div>
+                <div class="bg-zinc-900 p-6 rounded-2xl border border-white/5 text-center">
+                    <div class="text-zinc-400 text-xs uppercase font-black tracking-widest">Jurusan</div>
+                    <div class="text-3xl font-black text-white mt-2">{{ $totalJurusan ?? 0 }}</div>
+                </div>
+                <div class="bg-zinc-900 p-6 rounded-2xl border border-white/5 text-center">
+                    <div class="text-zinc-400 text-xs uppercase font-black tracking-widest">Promo Aktif</div>
+                    <div class="text-3xl font-black text-white mt-2">{{ $activePromos ?? 0 }}</div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="lg:col-span-2">
+                    <h3 class="text-xl font-black mb-4">Pengumuman Terbaru</h3>
+                    <div class="space-y-4">
+                        @forelse($recentAnnouncements as $a)
+                            <div class="bg-zinc-900 p-6 rounded-2xl border border-white/5">
+                                <div class="flex justify-between items-start">
+                                    <div>
+                                        <h4 class="text-lg font-bold">{{ $a->title }}</h4>
+                                        <p class="text-zinc-400 text-sm">{{ optional($a->date)->format('Y-m-d') }}</p>
+                                    </div>
+                                    <a href="{{ route('pengumuman') }}" class="text-yellow-400 font-bold">Baca</a>
+                                </div>
+                                <p class="text-zinc-300 mt-3 line-clamp-3">{!! 
+                                    \Illuminate\Support\Str::limit(strip_tags($a->body), 200) 
+                                    !!}</p>
+                            </div>
+                        @empty
+                            <div class="bg-zinc-900 p-6 rounded-2xl border border-white/5 text-zinc-400">Belum ada pengumuman.</div>
+                        @endforelse
+                    </div>
+                </div>
+
+                <div>
+                    <h3 class="text-xl font-black mb-4">Hubungi Sekolah</h3>
+                    <div class="bg-zinc-900 p-6 rounded-2xl border border-white/5 text-zinc-300">
+                        <p class="font-bold text-white">Alamat</p>
+                        <p class="text-zinc-400 text-sm">{{ $contact['address'] ?? '' }}</p>
+                        <p class="font-bold text-white mt-4">Telepon</p>
+                        <p class="text-zinc-400 text-sm">{{ $contact['phone'] ?? '' }}</p>
+                        <p class="font-bold text-white mt-4">Email</p>
+                        <p class="text-zinc-400 text-sm">{{ $contact['email'] ?? '' }}</p>
+                        <a href="tel:{{ $contact['phone'] ?? '' }}" class="mt-4 inline-block bg-yellow-400 text-black px-4 py-2 rounded font-bold">Hubungi Sekarang</a>
+                    </div>
+                </div>
             </div>
         </div>
     </section>
@@ -81,7 +168,7 @@
                             </p>
                             <div class="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-zinc-400 border-t border-white/5 pt-6">
                                 <span class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
-                                Kuota: {{ $j->kuota }} Siswa
+                                Kuota: {{ $j->kuota }} Siswa — Sisa: {{ $j->remaining_slots }}
                             </div>
                         </div>
                     </div>
@@ -93,6 +180,21 @@
                     <div class="swiper-pagination !static !w-auto"></div>
                     <div class="swiper-button-next !static !w-12 !h-12 bg-zinc-900 border border-white/5 rounded-full after:!text-sm hover:bg-yellow-400 hover:text-black transition-all"></div>
                 </div>
+            </div>
+        </div>
+    </section>
+
+    {{-- FAQ --}}
+    <section class="py-16 bg-[#050505] border-t border-white/5">
+        <div class="max-w-4xl mx-auto px-6">
+            <h3 class="text-2xl font-black mb-6">Pertanyaan Umum</h3>
+            <div class="space-y-3">
+                @foreach($faqs as $f)
+                    <details class="bg-zinc-900 p-4 rounded-lg">
+                        <summary class="font-bold cursor-pointer">{{ $f['q'] }}</summary>
+                        <div class="mt-2 text-zinc-300">{{ $f['a'] }}</div>
+                    </details>
+                @endforeach
             </div>
         </div>
     </section>

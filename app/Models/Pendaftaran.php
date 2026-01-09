@@ -11,10 +11,34 @@ class Pendaftaran extends Model
     protected $fillable = [
         'user_id',
         'jurusan_id',
+        'gelombang_id',
+        'promo_id',
+        'final_biaya',
+        'kelas',
         'no_pendaftaran',
+        'nomor_pendaftaran',
         'nisn',
         'nama_lengkap',
         'asal_sekolah',
+        'tempat_lahir',
+        'jenis_kelamin',
+        'tinggi_badan',
+        'berat_badan',
+        'tanggal_lahir',
+        'agama',
+        'nik',
+        'anak_ke',
+        'alamat',
+        'desa',
+        'rt_rw',
+        'kelurahan',
+        'kecamatan',
+        'kode_pos',
+        'kota',
+        'no_hp',
+        'tipe_kelas',
+        'status',
+        'progress',
         'nilai_rata_rata',
         'nama_ayah',
         'nama_ibu',
@@ -23,6 +47,13 @@ class Pendaftaran extends Model
         'status_ppdb',
         'status_pembayaran',
         'bukti_pembayaran'
+        ,'nominal_bayar'
+    ];
+
+    protected $casts = [
+        'tanggal_lahir' => 'date',
+        'final_biaya' => 'decimal:2',
+        'nominal_bayar' => 'decimal:2',
     ];
 
     /**
